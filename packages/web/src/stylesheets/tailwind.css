@@ -20539,6 +20539,10 @@ select {
   cursor: not-allowed;
 }
 
+.cursor-resize {
+  cursor: col-resize;
+}
+
 .block {
   display: block;
 }
@@ -63667,6 +63671,10 @@ select {
     cursor: not-allowed;
   }
 
+  .sm\:cursor-resize {
+    cursor: col-resize;
+  }
+
   .sm\:block {
     display: block;
   }
@@ -106750,6 +106758,10 @@ select {
 
   .md\:cursor-not-allowed {
     cursor: not-allowed;
+  }
+
+  .md\:cursor-resize {
+    cursor: col-resize;
   }
 
   .md\:block {
@@ -149837,6 +149849,10 @@ select {
     cursor: not-allowed;
   }
 
+  .lg\:cursor-resize {
+    cursor: col-resize;
+  }
+
   .lg\:block {
     display: block;
   }
@@ -192922,6 +192938,10 @@ select {
     cursor: not-allowed;
   }
 
+  .xl\:cursor-resize {
+    cursor: col-resize;
+  }
+
   .xl\:block {
     display: block;
   }
@@ -236005,6 +236025,10 @@ select {
 
   .\32xl\:cursor-not-allowed {
     cursor: not-allowed;
+  }
+
+  .\32xl\:cursor-resize {
+    cursor: col-resize;
   }
 
   .\32xl\:block {
