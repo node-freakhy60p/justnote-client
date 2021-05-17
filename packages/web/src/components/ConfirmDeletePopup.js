@@ -3,14 +3,14 @@ import { useSelector, useDispatch } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { updatePopupUrlHash, deleteNotes, deleteListNames } from '../actions';
-import { CONFIRM_DELETE_POPUP } from '../types/const';
+import { CONFIRM_DELETE_POPUP, SM_WIDTH } from '../types/const';
 import { dialogBgFMV, dialogFMV } from '../types/animConfigs';
 
 import { useSafeAreaFrame } from '.';
 
 const ConfirmDeletePopup = () => {
 
-  const { width: safeAreaWidth } = useSafeAreaFrame();
+  const { width: safeAreaWidth, height: safeAreaHeight } = useSafeAreaFrame();
   const isShown = useSelector(state => state.display.isConfirmDeletePopupShown);
   const deletingListName = useSelector(state => state.display.deletingListName);
   const cancelBtn = useRef(null);
@@ -44,14 +44,17 @@ const ConfirmDeletePopup = () => {
     <AnimatePresence key="AP_CDP" />
   );
 
+  const spanStyle = {};
+  if (safeAreaWidth >= SM_WIDTH) spanStyle.height = safeAreaHeight;
+
   return (
     <AnimatePresence key="AP_CDP">
       <div className="fixed inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div style={{ minHeight: safeAreaHeight }} className="flex items-end justify-center pt-4 px-4 pb-20 text-center sm:block sm:p-0">
           <div className="fixed inset-0" aria-hidden="true">
             <motion.button ref={cancelBtn} onClick={onConfirmDeleteCancelBtnClick} className="absolute inset-0 w-full h-full bg-black bg-opacity-25 cursor-default focus:outline-none" variants={dialogBgFMV} initial="hidden" animate="visible" exit="hidden" />
           </div>
-          <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+          <span style={spanStyle} className="hidden sm:inline-block sm:align-middle" aria-hidden="true">&#8203;</span>
           <motion.div className="relative inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6" variants={dialogFMV} initial="hidden" animate="visible" exit="hidden">
             <div className="sm:flex sm:items-start">
               <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
