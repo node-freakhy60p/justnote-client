@@ -27014,6 +27014,10 @@ input[type="search"]::-webkit-search-decoration,
   max-width: 0rem;
 }
 
+.max-w-48 {
+  max-width: 12rem;
+}
+
 .max-w-56 {
   max-width: 14rem;
 }
@@ -27120,6 +27124,10 @@ input[type="search"]::-webkit-search-decoration,
 
 .min-w-0 {
   min-width: 0px;
+}
+
+.min-w-28 {
+  min-width: 7rem;
 }
 
 .min-w-56 {
@@ -81736,6 +81744,10 @@ input[type="search"]::-webkit-search-decoration,
     max-width: 0rem;
   }
 
+  .sm\:max-w-48 {
+    max-width: 12rem;
+  }
+
   .sm\:max-w-56 {
     max-width: 14rem;
   }
@@ -81842,6 +81854,10 @@ input[type="search"]::-webkit-search-decoration,
 
   .sm\:min-w-0 {
     min-width: 0px;
+  }
+
+  .sm\:min-w-28 {
+    min-width: 7rem;
   }
 
   .sm\:min-w-56 {
@@ -136415,6 +136431,10 @@ input[type="search"]::-webkit-search-decoration,
     max-width: 0rem;
   }
 
+  .md\:max-w-48 {
+    max-width: 12rem;
+  }
+
   .md\:max-w-56 {
     max-width: 14rem;
   }
@@ -136521,6 +136541,10 @@ input[type="search"]::-webkit-search-decoration,
 
   .md\:min-w-0 {
     min-width: 0px;
+  }
+
+  .md\:min-w-28 {
+    min-width: 7rem;
   }
 
   .md\:min-w-56 {
@@ -191094,6 +191118,10 @@ input[type="search"]::-webkit-search-decoration,
     max-width: 0rem;
   }
 
+  .lg\:max-w-48 {
+    max-width: 12rem;
+  }
+
   .lg\:max-w-56 {
     max-width: 14rem;
   }
@@ -191200,6 +191228,10 @@ input[type="search"]::-webkit-search-decoration,
 
   .lg\:min-w-0 {
     min-width: 0px;
+  }
+
+  .lg\:min-w-28 {
+    min-width: 7rem;
   }
 
   .lg\:min-w-56 {
@@ -245773,6 +245805,10 @@ input[type="search"]::-webkit-search-decoration,
     max-width: 0rem;
   }
 
+  .xl\:max-w-48 {
+    max-width: 12rem;
+  }
+
   .xl\:max-w-56 {
     max-width: 14rem;
   }
@@ -245879,6 +245915,10 @@ input[type="search"]::-webkit-search-decoration,
 
   .xl\:min-w-0 {
     min-width: 0px;
+  }
+
+  .xl\:min-w-28 {
+    min-width: 7rem;
   }
 
   .xl\:min-w-56 {
@@ -300452,6 +300492,10 @@ input[type="search"]::-webkit-search-decoration,
     max-width: 0rem;
   }
 
+  .\32xl\:max-w-48 {
+    max-width: 12rem;
+  }
+
   .\32xl\:max-w-56 {
     max-width: 14rem;
   }
@@ -300558,6 +300602,10 @@ input[type="search"]::-webkit-search-decoration,
 
   .\32xl\:min-w-0 {
     min-width: 0px;
+  }
+
+  .\32xl\:min-w-28 {
+    min-width: 7rem;
   }
 
   .\32xl\:min-w-56 {
