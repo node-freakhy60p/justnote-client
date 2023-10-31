@@ -4,12 +4,12 @@ import { useSelector, useDispatch } from 'react-redux';
 import dataApi from '../apis/data';
 import {
   addListNames, updateListNames, moveListName, updateSelectingListName,
-  updateDeletingListName, updateListNameEditors, updatePopupUrlHash,
+  updateDeleteAction, updateListNameEditors, updatePopupUrlHash,
 } from '../actions';
 import {
-  VALID_LIST_NAME, IN_USE_LIST_NAME, NO_LIST_NAME, TOO_LONG_LIST_NAME,
-  DUPLICATE_LIST_NAME, SETTINGS_LISTS_MENU_POPUP, CONFIRM_DELETE_POPUP,
-  SWAP_LEFT, SWAP_RIGHT, MODE_VIEW, MODE_EDIT, SM_WIDTH,
+  VALID_LIST_NAME, IN_USE_LIST_NAME, LIST_NAME_MSGS, SETTINGS_LISTS_MENU_POPUP,
+  CONFIRM_DELETE_POPUP, SWAP_LEFT, SWAP_RIGHT, MODE_VIEW, MODE_EDIT, SM_WIDTH,
+  DELETE_ACTION_LIST_NAME,
 } from '../types/const';
 import { getListNameMap, makeGetListNameEditor } from '../selectors';
 import { validateListNameDisplayName, getAllListNames } from '../utils';
@@ -44,14 +44,6 @@ const SettingsPopupLists = (props) => {
       </div>
     </div>
   );
-};
-
-const LIST_NAME_MSGS = {
-  [VALID_LIST_NAME]: '',
-  [NO_LIST_NAME]: 'List is blank',
-  [TOO_LONG_LIST_NAME]: 'List is too long',
-  [DUPLICATE_LIST_NAME]: 'List already exists',
-  [IN_USE_LIST_NAME]: 'List is in use',
 };
 
 const _ListNameEditor = (props) => {
@@ -96,9 +88,7 @@ const _ListNameEditor = (props) => {
     // Event is reused and will be nullified after the event handler has been called.
     // https://reactjs.org/docs/legacy-event-pooling.html
     const text = e.target.value;
-    dispatch(updateListNameEditors({
-      [key]: { value: text, msg: '' },
-    }));
+    dispatch(updateListNameEditors({ [key]: { value: text, msg: '' } }));
   };
 
   const onInputKeyPress = (e) => {
@@ -137,7 +127,8 @@ const _ListNameEditor = (props) => {
   };
 
   const onAddOkBtnClick = () => {
-    const listNameValidatedResult = validateDisplayName(null, state.value);
+    const value = state.value.trimEnd();
+    const listNameValidatedResult = validateDisplayName(null, value);
     if (listNameValidatedResult !== VALID_LIST_NAME) {
       dispatch(updateListNameEditors({
         [key]: {
@@ -149,7 +140,7 @@ const _ListNameEditor = (props) => {
       return;
     }
 
-    dispatch(addListNames([state.value]));
+    dispatch(addListNames([value]));
     dispatch(updateListNameEditors({
       [key]: { ...initialListNameEditorState, focusCount: state.focusCount },
     }));
@@ -157,11 +148,10 @@ const _ListNameEditor = (props) => {
   };
 
   const onEditOkBtnClick = () => {
-    if (state.value === listNameObj.displayName) return onCancelBtnClick();
+    const value = state.value.trimEnd();
+    if (value === listNameObj.displayName) return onCancelBtnClick();
 
-    const listNameValidatedResult = validateDisplayName(
-      listNameObj.listName, state.value
-    );
+    const listNameValidatedResult = validateDisplayName(listNameObj.listName, value);
     if (listNameValidatedResult !== VALID_LIST_NAME) {
       dispatch(updateListNameEditors({
         [key]: {
@@ -173,11 +163,11 @@ const _ListNameEditor = (props) => {
       return;
     }
 
-    dispatch(updateListNames([listNameObj.listName], [state.value]));
+    dispatch(updateListNames([listNameObj.listName], [value]));
     dispatch(updateListNameEditors({
       [key]: {
         ...initialListNameEditorState,
-        value: state.value,
+        value: value,
         doExpand: state.doExpand,
         focusCount: state.focusCount,
       },
@@ -250,7 +240,8 @@ const _ListNameEditor = (props) => {
           return;
         }
 
-        dispatch(updateDeletingListName(listNameObj.listName));
+        dispatch(updateSelectingListName(listNameObj.listName));
+        dispatch(updateDeleteAction(DELETE_ACTION_LIST_NAME));
         updatePopupUrlHash(CONFIRM_DELETE_POPUP, true);
         dispatch(updateListNameEditors({
           [key]: { msg: '', isCheckingCanDelete: false },
@@ -314,26 +305,26 @@ const _ListNameEditor = (props) => {
           </svg>
         </button>}
         <div className={tailwind('relative flex-shrink flex-grow')}>
-          <input ref={input} onFocus={onInputFocus} onBlur={onInputBlur} onChange={onInputChange} onKeyDown={onInputKeyPress} className={tailwind('w-full border-0 bg-white px-0 py-2 text-base text-gray-600 placeholder:text-gray-500 focus:outline-none focus:ring-0 blk:bg-gray-900 blk:text-gray-300 blk:placeholder:text-gray-400')} type="text" placeholder="Create new list" value={state.value} disabled={isBusy} />
-          <p style={{ bottom: '-0.5rem' }} className={tailwind('absolute left-0 right-0 truncate text-sm font-medium leading-5 text-red-600 blk:text-red-500')}>{state.msg}</p>
+          <input ref={input} onFocus={onInputFocus} onBlur={onInputBlur} onChange={onInputChange} onKeyDown={onInputKeyPress} className={tailwind('w-full border-0 bg-white px-0 py-2 text-base text-gray-600 placeholder:text-gray-500 focus:outline-none focus:ring-0 blk:bg-gray-900 blk:text-gray-300 blk:placeholder:text-gray-400')} type="text" placeholder="Create a new list" value={state.value} disabled={isBusy} />
+          <p style={{ bottom: '-0.5rem' }} className={tailwind('absolute left-0 right-0 z-10 truncate text-sm font-medium leading-5 text-red-600 blk:text-red-500')}>{state.msg}</p>
         </div>
         {state.mode === MODE_EDIT && <button onTouchStart={onOkBtnPress} onMouseDown={onOkBtnPress} onClick={onOkBtnClick} className={tailwind('group flex h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none')}>
           <svg className={tailwind('w-4 rounded-sm text-gray-500 group-hover:text-gray-600 group-focus:ring-2 group-focus:ring-gray-400 group-focus:ring-offset-4 blk:text-gray-400 blk:group-hover:text-gray-200 blk:group-focus:ring-gray-500 blk:group-focus:ring-offset-gray-900')} viewBox="0 0 14 10" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path fillRule="evenodd" clipRule="evenodd" d="M13.7071 0.29289C14.0976 0.68342 14.0976 1.31658 13.7071 1.70711L5.70711 9.7071C5.31658 10.0976 4.68342 10.0976 4.29289 9.7071L0.29289 5.7071C-0.09763 5.3166 -0.09763 4.68342 0.29289 4.29289C0.68342 3.90237 1.31658 3.90237 1.70711 4.29289L5 7.5858L12.2929 0.29289C12.6834 -0.09763 13.3166 -0.09763 13.7071 0.29289Z" />
           </svg>
         </button>}
-        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onEditBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none sm:flex')} disabled={isBusy}>
+        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onEditBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none sm:flex')} disabled={isBusy} title="Edit">
           <svg className={tailwind('w-4 rounded-sm text-gray-500 group-hover:text-gray-600 group-focus:ring-2 group-focus:ring-gray-400 group-focus:ring-offset-4 blk:text-gray-400 blk:group-hover:text-gray-200 blk:group-focus:ring-gray-500 blk:group-focus:ring-offset-gray-900')} viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M10.5859 0.585788C11.3669 -0.195262 12.6333 -0.195262 13.4143 0.585788C14.1954 1.36683 14.1954 2.63316 13.4143 3.41421L12.6214 4.20711L9.79297 1.37868L10.5859 0.585788Z" />
             <path d="M8.3787 2.79289L0 11.1716V14H2.82842L11.2071 5.62132L8.3787 2.79289Z" />
           </svg>
         </button>}
-        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onMoveUpBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none lg:flex')} disabled={isBusy}>
+        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onMoveUpBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none lg:flex')} disabled={isBusy} title="Move up">
           <svg className={tailwind('h-4 rounded-sm text-gray-500 group-hover:text-gray-600 group-focus:ring-2 group-focus:ring-gray-400 group-focus:ring-offset-4 blk:text-gray-400 blk:group-hover:text-gray-200 blk:group-focus:ring-gray-500 blk:group-focus:ring-offset-gray-900')} viewBox="0 0 14 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path fillRule="evenodd" clipRule="evenodd" d="M0 15C0 14.4477 0.44772 14 1 14H13C13.5523 14 14 14.4477 14 15C14 15.5523 13.5523 16 13 16H1C0.44772 16 0 15.5523 0 15ZM3.29289 4.70711C2.90237 4.31658 2.90237 3.68342 3.29289 3.29289L6.29289 0.29289C6.48043 0.10536 6.73478 0 7 0C7.2652 0 7.5196 0.10536 7.7071 0.29289L10.7071 3.29289C11.0976 3.68342 11.0976 4.31658 10.7071 4.70711C10.3166 5.09763 9.6834 5.09763 9.2929 4.70711L8 3.41421V11C8 11.5523 7.5523 12 7 12C6.44771 12 6 11.5523 6 11V3.41421L4.70711 4.70711C4.31658 5.09763 3.68342 5.09763 3.29289 4.70711Z" />
           </svg>
         </button>}
-        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onMoveDownBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none lg:flex')} disabled={isBusy}>
+        {(state.mode === MODE_VIEW && listNameObj !== null) && <button onClick={onMoveDownBtnClick} className={tailwind('group hidden h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center focus:outline-none lg:flex')} disabled={isBusy} title="Move down">
           <svg className={tailwind('h-4 rounded-sm text-gray-500 group-hover:text-gray-600 group-focus:ring-2 group-focus:ring-gray-400 group-focus:ring-offset-4 blk:text-gray-400 blk:group-hover:text-gray-200 blk:group-focus:ring-gray-500 blk:group-focus:ring-offset-gray-900')} viewBox="0 0 14 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path fillRule="evenodd" clipRule="evenodd" d="M0 15C0 14.4477 0.44772 14 1 14H13C13.5523 14 14 14.4477 14 15C14 15.5523 13.5523 16 13 16H1C0.44772 16 0 15.5523 0 15ZM3.29289 7.29289C3.68342 6.90237 4.31658 6.90237 4.70711 7.29289L6 8.5858V1C6 0.44772 6.44771 0 7 0C7.5523 0 8 0.44771 8 1V8.5858L9.2929 7.29289C9.6834 6.90237 10.3166 6.90237 10.7071 7.29289C11.0976 7.68342 11.0976 8.3166 10.7071 8.7071L7.7071 11.7071C7.5196 11.8946 7.2652 12 7 12C6.73478 12 6.48043 11.8946 6.29289 11.7071L3.29289 8.7071C2.90237 8.3166 2.90237 7.68342 3.29289 7.29289Z" />
           </svg>
