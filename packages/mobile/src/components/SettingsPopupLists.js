@@ -10,12 +10,12 @@ import KeyboardManager from 'react-native-keyboard-manager';
 import dataApi from '../apis/data';
 import {
   addListNames, updateListNames, moveListName, updateSelectingListName,
-  updateDeletingListName, updateListNameEditors, updatePopup,
+  updateDeleteAction, updateListNameEditors, updatePopup,
 } from '../actions';
 import {
-  VALID_LIST_NAME, IN_USE_LIST_NAME, NO_LIST_NAME, TOO_LONG_LIST_NAME,
-  DUPLICATE_LIST_NAME, SETTINGS_LISTS_MENU_POPUP, CONFIRM_DELETE_POPUP,
-  SWAP_LEFT, SWAP_RIGHT, MODE_VIEW, MODE_EDIT, SM_WIDTH, BLK_MODE,
+  VALID_LIST_NAME, IN_USE_LIST_NAME, LIST_NAME_MSGS, SETTINGS_LISTS_MENU_POPUP,
+  CONFIRM_DELETE_POPUP, SWAP_LEFT, SWAP_RIGHT, MODE_VIEW, MODE_EDIT, SM_WIDTH, BLK_MODE,
+  DELETE_ACTION_LIST_NAME,
 } from '../types/const';
 import { getListNameMap, makeGetListNameEditor, getThemeMode } from '../selectors';
 import { validateListNameDisplayName, getAllListNames } from '../utils';
@@ -59,14 +59,6 @@ const SettingsPopupLists = (props) => {
       </View>
     </View>
   );
-};
-
-const LIST_NAME_MSGS = {
-  [VALID_LIST_NAME]: '',
-  [NO_LIST_NAME]: 'List is blank',
-  [TOO_LONG_LIST_NAME]: 'List is too long',
-  [DUPLICATE_LIST_NAME]: 'List already exists',
-  [IN_USE_LIST_NAME]: 'List is in use',
 };
 
 const _ListNameEditor = (props) => {
@@ -114,9 +106,7 @@ const _ListNameEditor = (props) => {
     // Event is reused and will be nullified after the event handler has been called.
     // https://reactjs.org/docs/legacy-event-pooling.html
     const text = e.nativeEvent.text;
-    dispatch(updateListNameEditors({
-      [key]: { value: text, msg: '' },
-    }));
+    dispatch(updateListNameEditors({ [key]: { value: text, msg: '' } }));
   };
 
   const onInputKeyPress = () => {
@@ -153,7 +143,8 @@ const _ListNameEditor = (props) => {
   };
 
   const onAddOkBtnClick = () => {
-    const listNameValidatedResult = validateDisplayName(null, state.value);
+    const value = state.value.trimEnd();
+    const listNameValidatedResult = validateDisplayName(null, value);
     if (listNameValidatedResult !== VALID_LIST_NAME) {
       dispatch(updateListNameEditors({
         [key]: {
@@ -165,7 +156,7 @@ const _ListNameEditor = (props) => {
       return;
     }
 
-    dispatch(addListNames([state.value]));
+    dispatch(addListNames([value]));
     dispatch(updateListNameEditors({
       [key]: { ...initialListNameEditorState, focusCount: state.focusCount },
     }));
@@ -173,11 +164,10 @@ const _ListNameEditor = (props) => {
   };
 
   const onEditOkBtnClick = () => {
-    if (state.value === listNameObj.displayName) return onCancelBtnClick();
+    const value = state.value.trimEnd();
+    if (value === listNameObj.displayName) return onCancelBtnClick();
 
-    const listNameValidatedResult = validateDisplayName(
-      listNameObj.listName, state.value
-    );
+    const listNameValidatedResult = validateDisplayName(listNameObj.listName, value);
     if (listNameValidatedResult !== VALID_LIST_NAME) {
       dispatch(updateListNameEditors({
         [key]: {
@@ -189,11 +179,11 @@ const _ListNameEditor = (props) => {
       return;
     }
 
-    dispatch(updateListNames([listNameObj.listName], [state.value]));
+    dispatch(updateListNames([listNameObj.listName], [value]));
     dispatch(updateListNameEditors({
       [key]: {
         ...initialListNameEditorState,
-        value: state.value,
+        value: value,
         doExpand: state.doExpand,
         focusCount: state.focusCount,
       },
@@ -278,7 +268,8 @@ const _ListNameEditor = (props) => {
           return;
         }
 
-        dispatch(updateDeletingListName(listNameObj.listName));
+        dispatch(updateSelectingListName(listNameObj.listName));
+        dispatch(updateDeleteAction(DELETE_ACTION_LIST_NAME));
         dispatch(updatePopup(CONFIRM_DELETE_POPUP, true));
         dispatch(updateListNameEditors({
           [key]: { msg: '', isCheckingCanDelete: false },
@@ -340,7 +331,7 @@ const _ListNameEditor = (props) => {
           </Svg>
         </TouchableOpacity>}
         <View style={tailwind('flex-shrink flex-grow')}>
-          <TextInput ref={input} onFocus={onInputFocus} onBlur={onInputBlur} onChange={onInputChange} onSubmitEditing={onInputKeyPress} style={tailwind('w-full border-0 bg-white px-0 py-1 text-base font-normal leading-5 text-gray-600 blk:bg-gray-900 blk:text-gray-300')} placeholder="Create new list" placeholderTextColor={themeMode === BLK_MODE ? 'rgb(156, 163, 175)' : 'rgb(107, 114, 128)'} value={state.value} editable={!isBusy} />
+          <TextInput ref={input} onFocus={onInputFocus} onBlur={onInputBlur} onChange={onInputChange} onSubmitEditing={onInputKeyPress} style={tailwind('w-full border-0 bg-transparent px-0 py-1 text-base font-normal leading-5 text-gray-600 blk:text-gray-300')} placeholder="Create a new list" placeholderTextColor={themeMode === BLK_MODE ? 'rgb(156, 163, 175)' : 'rgb(107, 114, 128)'} value={state.value} editable={!isBusy} />
           <Text style={[tailwind('absolute left-0 right-0 text-sm font-medium leading-5 text-red-600 blk:text-red-500'), { bottom: Platform.OS === 'ios' ? -12 : -8 }]} numberOfLines={1} ellipsizeMode="tail">{state.msg}</Text>
         </View>
         {state.mode === MODE_EDIT && <TouchableOpacity onPressIn={onOkBtnPress} onPress={onOkBtnClick} style={tailwind('h-10 w-10 flex-shrink-0 flex-grow-0 items-center justify-center')}>
