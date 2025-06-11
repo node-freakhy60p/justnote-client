@@ -57,7 +57,7 @@ const computePosition = (
     oWidth, popupMargin, wWidth, tX, tWidth, insets.left,
   );
 
-  return { top, left, topOrigin, leftOrigin };
+  return { top, left, topOrigin, leftOrigin, oWidth, oHeight };
 };
 
 const getOriginStyle = (topOrigin, leftOrigin) => {
@@ -74,6 +74,27 @@ const getOriginStyle = (topOrigin, leftOrigin) => {
   }
 };
 
+const getOriginTranslate = (topOrigin, leftOrigin, oWidth, oHeight) => {
+  let startX, startY;
+  if (topOrigin === AT_TRIGGER && leftOrigin === AT_TRIGGER) {
+    startX = -1 * oWidth * 0.05 / 2;
+    startY = -1 * oHeight * 0.05 / 2;
+  } else if (topOrigin === AT_TRIGGER && leftOrigin === EDGE_TRIGGER) {
+    startX = oWidth * 0.05 / 2;
+    startY = -1 * oHeight * 0.05 / 2;
+  } else if (topOrigin === EDGE_TRIGGER && leftOrigin === AT_TRIGGER) {
+    startX = -1 * oWidth * 0.05 / 2;
+    startY = oHeight * 0.05 / 2;
+  } else if (topOrigin === EDGE_TRIGGER && leftOrigin === EDGE_TRIGGER) {
+    startX = oWidth * 0.05 / 2;
+    startY = oHeight * 0.05 / 2;
+  } else {
+    startX = 0;
+    startY = 0;
+  }
+  return { startX, startY };
+};
+
 export const computePositionStyle = (
   triggerLayout, optionsLayout, windowLayout, triggerOffsets, insets, popupMargin = 0,
 ) => {
@@ -83,4 +104,15 @@ export const computePositionStyle = (
   const { transformOrigin } = getOriginStyle(topOrigin, leftOrigin);
 
   return { top, left, transformOrigin };
+};
+
+export const computePositionTranslate = (
+  triggerLayout, optionsLayout, windowLayout, triggerOffsets, insets, popupMargin = 0,
+) => {
+  const { top, left, topOrigin, leftOrigin, oWidth, oHeight } = computePosition(
+    triggerLayout, optionsLayout, windowLayout, triggerOffsets, insets, popupMargin,
+  );
+  const { startX, startY } = getOriginTranslate(topOrigin, leftOrigin, oWidth, oHeight);
+
+  return { top, left, startX, startY };
 };
